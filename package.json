@@ -1,0 +1,41 @@
+{
+  "name": "llm-gateway",
+  "version": "0.1.0",
+  "description": "Self-hosted gateway in front of model APIs: routing and fallback, retries, circuit breakers, caching, per-team budgets and rate limits, streaming, metrics",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "llm-gateway": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "gateway.example.yml"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "chaos": "node scripts/chaos.ts",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}
