@@ -279,8 +279,8 @@ so they take milliseconds and never flake on timing.
 - **Reservations use an estimate.** The four-characters-per-token guess is only used to
   reserve; charges use the provider's counts. When a stream breaks halfway, the provider
   sends no usage, so the gateway charges its estimate of what was used.
-- **Prices are manual.** They are config values, and unpriced targets count as free in
-  dollar budgets.
+- **Prices are manual.** They are config values and have to be kept up to date by hand.
+  `check` refuses a config where a real provider's target has no price.
 - **No admin API.** Teams, keys and limits change by editing the config and restarting.
 - **The comparison is a simulation.** It shows how the policies differ under the stated
   failure model, not how any real provider behaves.
