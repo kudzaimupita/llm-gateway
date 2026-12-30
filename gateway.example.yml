@@ -1,0 +1,69 @@
+# Example config. Copy to gateway.yml and replace the team keys:
+#   llm-gateway new-key   (put only key_sha256 here, give the key to the team)
+# Provider API keys are read from the environment variables named below.
+
+listen:
+  host: 127.0.0.1
+  port: 8787
+
+retry:
+  base_ms: 250 # first backoff ceiling; doubles per retry, full jitter
+  max_ms: 4000
+  max_retry_after_ms: 5000 # a longer Retry-After falls back instead of waiting
+
+breaker:
+  failures: 5 # within window_ms, opens the circuit for that target
+  window_ms: 30000
+  cooldown_ms: 15000
+
+cache:
+  max_entries: 2000
+  shared_across_teams: false
+
+providers:
+  anthropic:
+    type: anthropic
+    api_key_env: ANTHROPIC_API_KEY
+  local:
+    type: openai_compatible # Ollama, vLLM, llama.cpp server, ...
+    base_url: http://127.0.0.1:11434/v1
+
+routes:
+  fast:
+    targets: [anthropic/claude-haiku-5-5, local/qwen3:8b]
+    retries: 1
+    attempt_timeout_ms: 20000
+    deadline_ms: 45000
+    cache_ttl_s: 600
+    max_tokens_limit: 4096
+  smart:
+    targets: [anthropic/claude-opus-5-6, anthropic/claude-sonnet-5-6]
+    retries: 1
+    attempt_timeout_ms: 60000
+    deadline_ms: 120000
+    max_tokens_limit: 16000
+  local:
+    targets: [local/qwen3:8b]
+    retries: 0
+
+# US dollars per million tokens, from the provider's price list (checked 31 Dec 2026).
+# Unpriced targets cost 0, so USD budgets only cover priced ones.
+pricing:
+  anthropic/claude-haiku-5-5:
+    input: 0.10
+    output: 0.50
+    long_context: { above_input_tokens: 100000, input: 0.50, output: 2.50 }
+  anthropic/claude-sonnet-5-6: { input: 2, output: 10 }
+  anthropic/claude-opus-5-6: { input: 4, output: 20 }
+  local/qwen3:8b: { input: 0, output: 0 }
+
+teams:
+  - id: search
+    key_sha256: ff6592d66f1563e3f08a541c246d7cb7284d8ebd0fcf3d69292c79229ab43049
+    routes: [fast]
+    rate_limit_rpm: 600
+    budget: { daily_tokens: 5000000, monthly_usd: 150 }
+  - id: support
+    key_sha256: adf9e507558b365e4a146ed0074959fe488ca5261610bcdc3777fb3d3aa896f2
+    rate_limit_rpm: 120
+    budget: { monthly_usd: 400 }
